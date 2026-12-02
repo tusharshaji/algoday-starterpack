@@ -84,24 +84,28 @@ def _script_safe(source):
     return source.replace("<!--", "<\\!--")
 
 
-def render_html(replay):
-    """The complete page for `replay` (a schema v1 replay dict), as a str."""
-    template = TEMPLATE_PATH.read_text(encoding="utf-8")
+def render_html(replay, viewer_dir=None):
+    """The complete page for `replay` (a schema v1 replay dict), as a str.
+    viewer_dir: the folder with template.html and player.js (default
+    VIEWER_DIR, the kit's viewer/; the algoday package passes its own)."""
+    folder = VIEWER_DIR if viewer_dir is None else pathlib.Path(viewer_dir)
+    template_path = folder / TEMPLATE_PATH.name
+    template = template_path.read_text(encoding="utf-8")
     parts = {
-        PLAYER_MARKER: _script_safe(PLAYER_PATH.read_text(encoding="utf-8")),
+        PLAYER_MARKER: _script_safe((folder / PLAYER_PATH.name).read_text(encoding="utf-8")),
         DATA_MARKER: replay_json(replay),
     }
     found = _MARKERS.findall(template)
     if sorted(found) != sorted(parts):
-        raise ValueError(f"{TEMPLATE_PATH} must contain each placeholder exactly once")
+        raise ValueError(f"{template_path} must contain each placeholder exactly once")
     # One pass, so inserted text is never searched for placeholders again.
     return _MARKERS.sub(lambda m: parts[m.group(0)], template)
 
 
-def write_html(replay, path):
+def write_html(replay, path, viewer_dir=None):
     """Write the self-contained replay page to `path` (folders are created).
     Returns the path as a pathlib.Path."""
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render_html(replay), encoding="utf-8", newline="\n")
+    path.write_text(render_html(replay, viewer_dir), encoding="utf-8", newline="\n")
     return path

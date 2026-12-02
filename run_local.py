@@ -63,9 +63,17 @@ ERROR_STARTS = ("[algomarket] couldn't import the bot", "[algomarket] on_start r
                 "[algomarket] on_tick raised") + match.STUCK_STARTS
 CHAINED = ("During handling of the above exception", "The above exception was the direct cause")
 FIRST_ERROR_LINES = 20
-# Printed with a replay's path: the two ways to watch it ({}: what to click).
-HOW_TO_WATCH = ("click {} in VS Code (set up once: python run_local.py --vscode), or drop it on the site's "
-                "Replays tab.")
+# `algoday run` (the algoday package) runs this file with ALGODAY_PROG set
+# to "algoday run": its messages then name the algoday commands.
+PROG = globals().get("ALGODAY_PROG") or "run_local.py"
+VIA_ALGODAY = PROG != "run_local.py"
+# Printed with a replay's path: the ways to watch it ({}: what to click).
+if VIA_ALGODAY:
+    HOW_TO_WATCH = ("algoday view <the .algoday file> plays it in your browser; or click {} in VS Code (set up "
+                    "once: algoday vscode), or drop it on the site's Replays tab.")
+else:
+    HOW_TO_WATCH = ("click {} in VS Code (set up once: python run_local.py --vscode), or drop it on the site's "
+                    "Replays tab.")
 
 REASONS = {
     "bad_action": "not a valid action (use buy, sell, cancel or cancel_all)",
@@ -80,9 +88,10 @@ REASONS = {
 }
 
 parser = argparse.ArgumentParser(
-    prog="run_local.py",
+    prog=PROG,
     description="Play bots against each other and the house bots, then show the results.",
-    epilog="Example: python run_local.py --round jumps --seed 2 --bots my_bot.py bots/hint_follower.py",
+    epilog=f"Example: {'algoday run' if VIA_ALGODAY else 'python run_local.py'} --round jumps --seed 2 "
+           f"--bots my_bot.py bots/hint_follower.py",
 )
 parser.add_argument("--round", default="random_walk",
                     help=f"round to play: {', '.join(rounds.ROUNDS)} or all (default random_walk)")

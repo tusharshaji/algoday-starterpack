@@ -26,6 +26,7 @@ the house bots. Everyone else: follow
 
 - [The game in one minute](#the-game-in-one-minute)
 - [Set up](#set-up-about-5-minutes): Python, the kit, your first match
+  (or [the algoday command](#or-the-algoday-command))
 - [Make your bot](#make-your-bot)
 - [Read the results](#read-the-results)
 - [The rules](#the-rules): rounds, limits, scoring, how the day runs
@@ -153,6 +154,31 @@ competition site, go to its **Replays** tab and drop the `.algoday` file
 there. It plays in your browser, and the file is not uploaded.
 
 You're set up. Everything from here is the fun part.
+
+### Or: the algoday command
+
+The kit also comes as one command, `algoday`, installed with pip. It
+does everything above and below from the terminal, uploads included:
+
+```
+python -m pip install algoday
+algoday init
+cd algoday-bot
+algoday run --bots strategy.py
+```
+
+`algoday init` makes a kit folder like this one (`algoday-bot`). Then:
+
+| Command | Does |
+|---|---|
+| `algoday run ...` | the same as `python run_local.py ...`, with every option |
+| `algoday view out/random_walk_seed1.algoday` | plays a replay in your browser (no VS Code needed) |
+| `algoday login YOUR-CODE` | saves your join code on this computer (once) |
+| `algoday submit` | uploads `strategy.py` and the files next to it that it imports, then shows the upload test's result |
+| `algoday status` | your uploads, your team's bot and the latest scrimmages |
+| `algoday update` | the newest kit, when the rules change (`algoday` tells you) |
+
+`algoday` not found after installing? Type `python -m algoday` instead.
 
 ## Make your bot
 
@@ -513,7 +539,9 @@ seeds in every round.
 
 Upload `strategy.py` on the competition site (the Submit page, with your
 join code), plus any helper `.py` files it imports (keep them next to it).
-Don't upload `algomarket/`, `bots/` or `out/`.
+Don't upload `algomarket/`, `bots/` or `out/`. Or from the terminal:
+`algoday submit` picks those files for you and waits for the upload test
+([the algoday command](#or-the-algoday-command)).
 
 Each upload first gets a quick test match: your bot alone with the house bots
 for 200 ticks of Random walk. It fails if your bot crashes, raises an error
@@ -587,3 +615,6 @@ changes first). Downloaded a zip? Download it again and copy your
 | `python run_local.py --round smoke --seed 0 --bots strategy.py` | the upload test's match |
 | `python run_local.py --vscode` | add the replay viewer to VS Code |
 | `python run_local.py --help` | every option |
+
+With [the algoday command](#or-the-algoday-command), `algoday run` takes
+the same options (`algoday run --round all --seeds 20 --bots strategy.py`).
